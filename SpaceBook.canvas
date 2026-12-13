@@ -1,0 +1,297 @@
+{
+  "nodes": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "# SpaceBook\n**Бронирование помещений**\n\nWPF + SQL Server + ADO.NET\n\nКурганский Максим, 3 курс\nМеждисциплинарная работа №2",
+      "x": 0,
+      "y": 0,
+      "width": 470,
+      "height": 207,
+      "color": "6"
+    },
+    {
+      "id": "start",
+      "type": "text",
+      "text": "## С чего начать\n\nЕсли не знаю, с чего начать — говорю так:\n\n> «Учебная организация бронирует переговорки через Excel. Две секретарши пишут в одну таблицу, интервалы накладываются, никто не видит, кто где. Я сделал программу, которая ведёт каталог помещений, показывает занятость по часам и физически не даёт занять одну комнату дважды.»\n\nДальше по доске слева направо:\n\n1. зачем это нужно\n2. как устроено внутри\n3. правила и транзакция\n4. отчёт\n5. демо на 8 минут\n6. вопросы",
+      "x": 0,
+      "y": 257,
+      "width": 470,
+      "height": 438,
+      "color": "4"
+    },
+    {
+      "id": "facts",
+      "type": "text",
+      "text": "## Коротко о проекте\n\n- **7 таблиц**, связи 1:N и одна M:N\n- **18 броней** в тестовых данных\n- **7 разделов** интерфейса\n- **7 бизнес-правил**\n- **1 транзакция** (`SERIALIZABLE`)\n- **1 отчёт** через хранимую процедуру\n- **ADO.NET** без ORM: `SqlConnection`, `SqlCommand`, `SqlDataReader`, `SqlDataAdapter`\n\nСтек: .NET 8, WPF, Microsoft SQL Server, `Microsoft.Data.SqlClient`.",
+      "x": 0,
+      "y": 745,
+      "width": 470,
+      "height": 333,
+      "color": "3"
+    },
+    {
+      "id": "problem",
+      "type": "text",
+      "text": "## Зачем это вообще\n\nПроблема «до»:\n\n- брони в Excel / в чате\n- накладки: две встречи в одной комнате\n- не видно свободных окон\n- нет истории: кто отменил и почему\n\nЧто даёт программа:\n\n- занятость видно по часам\n- конфликт ловится до сохранения\n- отмена сохраняется с причиной\n- отчёт: сколько комната реально работала",
+      "x": 540,
+      "y": 0,
+      "width": 470,
+      "height": 375,
+      "color": "2"
+    },
+    {
+      "id": "architecture",
+      "type": "text",
+      "text": "## Внутри — три слоя\n\n**Views** — окна и страницы WPF\n> только показывают данные и ловят клики\n\n**Services** — правила\n> `BookingService`: 15 минут – 8 часов, 08:00–22:00, не в прошлом\n\n**Data** — ADO.NET\n> `Db` (подключение) + 6 репозиториев: SQL живёт только здесь\n\nПлюс `Models` (сущности) и `Styles/Theme.xaml` (оформление).\n\n*На защите: «SQL нет в обработчиках кнопок — только в репозиториях».*",
+      "x": 540,
+      "y": 425,
+      "width": 470,
+      "height": 438,
+      "color": "5"
+    },
+    {
+      "id": "tables",
+      "type": "text",
+      "text": "## 7 таблиц\n\n```\nbuildings        здания\n  └─ rooms       помещения (вместимость, тариф)\nusers            сотрудники\nbooking_statuses active / cancelled / completed\nbookings         сама бронь: начало, конец, участники\namenities        удобства: проектор, ВКС, доска…\nroom_amenities   M:N «комната ↔ удобство»\n```\n\n**Почему 7, а не 5:**\nудобства — естественная связь многие-ко-многим. Она даёт фильтр «покажи комнату с проектором».\n\n**Ключевые связи:**\n- здание → помещения (1:N)\n- помещение → брони (1:N)\n- пользователь → брони (1:N)\n- статус → брони (1:N)\n- помещение ↔ удобства (M:N)",
+      "x": 540,
+      "y": 913,
+      "width": 470,
+      "height": 522,
+      "color": "5"
+    },
+    {
+      "id": "rules",
+      "type": "text",
+      "text": "## 7 бизнес-правил\n\n| № | Правило | Кто следит |\n|---|---|---|\n| 1 | конец позже начала | `CHECK` + сервис |\n| 2 | брони одной комнаты не пересекаются | транзакция + **триггер** |\n| 3 | сотрудник не в двух местах | транзакция + **триггер** |\n| 4 | участников ≤ вместимости | сервис + **триггер** |\n| 5 | один день, 08:00–22:00, 15 мин – 8 ч | `CHECK` + сервис |\n| 6 | нельзя в прошлом | сервис |\n| 7 | отмена освобождает слот | статус, а не `DELETE` |\n\nМой любимый вопрос препода: **«а если два человека одновременно нажмут „Забронировать“?»** — ответ на карточке про `SERIALIZABLE`.",
+      "x": 1080,
+      "y": 0,
+      "width": 580,
+      "height": 354,
+      "color": "3"
+    },
+    {
+      "id": "interval",
+      "type": "text",
+      "text": "## Хитрость с интервалами\n\nБронь — это **полуоткрытый** интервал `[начало; окончание)`.\n\nПоэтому 10:00–11:00 и 11:00–12:00 **не** конфликтуют:\nодна встреча закончилась ровно тогда, когда началась другая.\n\nПроверка везде одна и та же:\n\n```sql\nb.starts_at < @endsAt\nAND b.ends_at > @startsAt\n```\n\nЕсли бы брали `<=`, стыкующиеся брони считались бы накладкой.",
+      "x": 1080,
+      "y": 404,
+      "width": 580,
+      "height": 375,
+      "color": "6"
+    },
+    {
+      "id": "reader",
+      "type": "text",
+      "text": "## Два способа читать данные\n\n**`SqlDataReader`** — как курсор:\nтолько вперёд, соединение занято. Использую в репозиториях.\n\n**`SqlDataAdapter` + `DataTable`** — как снимок:\nзаполнил таблицу и отключился. Использую в отчёте — `DataTable` удобно привязать к `DataGrid` и выгрузить в CSV.\n\n*Это классический вопрос на защите, держу в голове.*",
+      "x": 1080,
+      "y": 829,
+      "width": 580,
+      "height": 270,
+      "color": "6"
+    },
+    {
+      "id": "transaction",
+      "type": "text",
+      "text": "## Главный код: создание брони\n\n`src/SpaceBook/Data/BookingsRepository.cs`\n\n```csharp\n// 1. открыли соединение (строка из App.config)\nawait using var connection = await Db.OpenAsync(ct);\n\n// 2. начали транзакцию с самым строгим уровнем\nawait using var transaction =\n    (SqlTransaction)await connection.BeginTransactionAsync(\n        IsolationLevel.Serializable, ct);\n\ntry\n{\n    // 3. вместимость комнаты (SELECT capacity ...)\n    var capacity = await GetRoomCapacityAsync(...);\n\n    // 4. проверка: занято ли это время в комнате\n    if (await HasOverlapAsync(connection, transaction,\n            \"room_id\", request.RoomId, ...))\n        throw new ValidationException(\"Интервал занят\");\n\n    // 5. проверка: свободен ли сотрудник\n    if (await HasOverlapAsync(connection, transaction,\n            \"user_id\", request.UserId, ...))\n        throw new ValidationException(\"Сотрудник уже занят\");\n\n    // 6. вставка, сразу возвращаем новый id\n    var id = (int)(await insert.ExecuteScalarAsync(ct))!;\n\n    // 7. всё хорошо — фиксируем\n    await transaction.CommitAsync(ct);\n    return id;\n}\ncatch (SqlException ex)\n{\n    // 8. упало — откат и понятный текст ошибки\n    await SafeRollbackAsync(transaction);\n    throw SqlErrors.Translate(ex);\n}\n```\n\nСуть одной фразой: **проверка и запись — одна неделимая операция**.",
+      "x": 1730,
+      "y": 0,
+      "width": 680,
+      "height": 984,
+      "color": "1"
+    },
+    {
+      "id": "serializable",
+      "type": "text",
+      "text": "## Почему `SERIALIZABLE`\n\nОбычный `SELECT` не мешает второму клиенту вставить бронь между проверкой и `INSERT` — получилась бы двойная бронь.\n\n`SERIALIZABLE` ставит **диапазонную блокировку** на прочитанный интервал. Второй запрос ждёт коммита первого и видит уже занятое время.\n\nПочему не уникальный индекс:\nуникальность запрещает **равные** значения, а пересечение — это отношение между диапазонами. В SQL Server нет exclusion-constraint, как в PostgreSQL.\n\nЧто сказать коротко:\n> «Один клиент вставляет, второй ждёт. Гонки нет.»",
+      "x": 1730,
+      "y": 1034,
+      "width": 680,
+      "height": 354,
+      "color": "2"
+    },
+    {
+      "id": "trigger",
+      "type": "text",
+      "text": "## Второй рубеж — триггер\n\n`database/schema.sql`\n\n```sql\nCREATE TRIGGER dbo.trg_Bookings_Validate\nON dbo.bookings\nAFTER INSERT, UPDATE\nAS\nBEGIN\n    -- 4.1. участников больше, чем мест?\n    IF EXISTS (SELECT 1 FROM inserted i\n               JOIN dbo.rooms r ON r.room_id = i.room_id\n               WHERE i.attendees > r.capacity)\n    BEGIN\n        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;\n        THROW 50002, N'Участников больше вместимости', 1;\n    END\n\n    -- 4.2. та же комната, интервалы пересеклись?\n    IF EXISTS (SELECT 1 FROM inserted i\n               JOIN dbo.bookings b ON b.room_id = i.room_id\n               WHERE b.starts_at < i.ends_at\n                 AND b.ends_at > i.starts_at)\n    BEGIN\n        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;\n        THROW 50001, N'Интервал комнаты занят', 1;\n    END\n\n    -- 4.3. тот же сотрудник, интервалы пересеклись?\n    IF EXISTS (... b.user_id = i.user_id ...)\n    BEGIN\n        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;\n        THROW 50003, N'Сотрудник уже занят', 1;\n    END\nEND;\n```\n\n**Зачем, если проверка есть в C#:**\nчтобы правило нельзя было обойти прямым `INSERT` из SSMS.",
+      "x": 2480,
+      "y": 0,
+      "width": 640,
+      "height": 900,
+      "color": "2"
+    },
+    {
+      "id": "report",
+      "type": "text",
+      "text": "## Отчёт по занятости\n\nПроцедура `dbo.sp_Report_Occupancy` (`database/report.sql`)\n\nНа вход: период и необязательное здание.\nНа выход: по каждой комнате — число броней, часы, **процент занятости** и стоимость.\n\nДве важные детали:\n\n```sql\n-- отменённые брони не занимают комнату\nWHERE s.code <> 'cancelled'\n\n-- бронь на стыке периода обрезаем по границам\nCASE WHEN b.starts_at < @period_start\n     THEN @period_start ELSE b.starts_at END\n```\n\nПроцент = занятые часы / (14 рабочих часов × число дней).\n\nИначе бронь «с 21:00 до 09:00 следующего дня» завысила бы итог.",
+      "x": 2480,
+      "y": 950,
+      "width": 640,
+      "height": 522,
+      "color": "5"
+    },
+    {
+      "id": "demo",
+      "type": "text",
+      "text": "## Демо на 8 минут\n\n| Время | Что показать |\n|---|---|\n| 0:00 | запуск, «данные в SQL Server через ADO.NET» |\n| 0:40 | **Помещения** — поиск, фильтр по удобству |\n| 1:30 | **Пользователи / Здания** — CRUD |\n| 2:20 | **Календарь** — занятые часы подсвечены |\n| 3:00 | **Новая бронь** на свободное время |\n| 4:00 | **повторная бронь** на то же время → ошибка |\n| 5:00 | участников больше вместимости → ошибка |\n| 5:40 | **Свободные интервалы** → двойной клик |\n| 6:20 | **отмена** с причиной, слот снова свободен |\n| 7:00 | **Отчёт** → CSV |\n\nДержу наготове две брони: свободный слот и конфликт.",
+      "x": 3190,
+      "y": 0,
+      "width": 580,
+      "height": 396,
+      "color": "4"
+    },
+    {
+      "id": "codemap",
+      "type": "text",
+      "text": "## Что открыть, если просят код\n\n1. `Data/BookingsRepository.cs`\n   → `CreateAsync`: транзакция, проверки, `INSERT`\n2. `database/schema.sql`\n   → `CHECK`-ограничения + `trg_Bookings_Validate`\n3. `database/report.sql`\n   → хранимая процедура\n4. `Data/ReportRepository.cs`\n   → `SqlDataAdapter` + `DataTable`\n5. `App.config`\n   → строка подключения\n6. `Services/BookingService.cs`\n   → правила до обращения к БД\n7. `Data/SqlErrors.cs`\n   → техническую ошибку превращаю в русский текст\n\nНе показываю всё подряд: 2–3 файла достаточно.",
+      "x": 3190,
+      "y": 446,
+      "width": 580,
+      "height": 438,
+      "color": "3"
+    },
+    {
+      "id": "questions",
+      "type": "text",
+      "text": "## Вопросы, к которым готов\n\n**«Почему не уникальный индекс?»**\nПересечение — отношение диапазонов, а не равенство. В MSSQL нет exclusion-constraint → транзакция.\n\n**«Два клиента одновременно?»**\n`SERIALIZABLE` держит диапазонную блокировку до коммита, второй ждёт.\n\n**«Зачем триггер?»**\nЗащита от прямого `INSERT` из SSMS. Это не единственный механизм, а второй рубеж.\n\n**«Почему отмена — статус, а не `DELETE`?»**\nНужна история и причина для отчёта и аудита.\n\n**«SQL-инъекции?»**\nВсе значения — через `SqlParameter`. Имена столбцов в проверке берутся из белого списка в коде.\n\n**«Почему `DATETIME2`?»**\nТочнее `DATETIME`, нет округления до 3 мс — важно для расписания.\n\n**«Что можно улучшить?»**\nАвторизация и роли, повторяющиеся брони, уведомления, unit-тесты правил.",
+      "x": 3840,
+      "y": 0,
+      "width": 640,
+      "height": 585,
+      "color": "1"
+    },
+    {
+      "id": "final",
+      "type": "text",
+      "text": "## Чем закончить\n\n> «Программа закрывает полный цикл: справочники, бронирование с проверкой конфликтов в транзакции, календарь, свободные окна и отчёт. Все правила продублированы ограничениями и триггером на уровне базы, поэтому нарушить их нельзя даже в обход приложения. Готов ответить на вопросы.»\n\nЕсли что-то сломалось на демо — не паникую: показываю `docs/testing.md`, там тест-кейсы и скриншоты сценариев.",
+      "x": 3840,
+      "y": 635,
+      "width": 640,
+      "height": 249,
+      "color": "6"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_title_start",
+      "fromNode": "title",
+      "fromSide": "bottom",
+      "toNode": "start",
+      "toSide": "top"
+    },
+    {
+      "id": "e_start_problem",
+      "fromNode": "start",
+      "fromSide": "right",
+      "toNode": "problem",
+      "toSide": "left",
+      "label": "зачем"
+    },
+    {
+      "id": "e_problem_architecture",
+      "fromNode": "problem",
+      "fromSide": "bottom",
+      "toNode": "architecture",
+      "toSide": "top",
+      "label": "как"
+    },
+    {
+      "id": "e_architecture_tables",
+      "fromNode": "architecture",
+      "fromSide": "bottom",
+      "toNode": "tables",
+      "toSide": "top",
+      "label": "данные"
+    },
+    {
+      "id": "e_tables_rules",
+      "fromNode": "tables",
+      "fromSide": "right",
+      "toNode": "rules",
+      "toSide": "left",
+      "label": "правила"
+    },
+    {
+      "id": "e_rules_transaction",
+      "fromNode": "rules",
+      "fromSide": "right",
+      "toNode": "transaction",
+      "toSide": "left",
+      "label": "код"
+    },
+    {
+      "id": "e_rules_interval",
+      "fromNode": "rules",
+      "fromSide": "bottom",
+      "toNode": "interval",
+      "toSide": "top"
+    },
+    {
+      "id": "e_interval_reader",
+      "fromNode": "interval",
+      "fromSide": "bottom",
+      "toNode": "reader",
+      "toSide": "top"
+    },
+    {
+      "id": "e_transaction_serializable",
+      "fromNode": "transaction",
+      "fromSide": "bottom",
+      "toNode": "serializable",
+      "toSide": "top"
+    },
+    {
+      "id": "e_transaction_trigger",
+      "fromNode": "transaction",
+      "fromSide": "right",
+      "toNode": "trigger",
+      "toSide": "left",
+      "label": "второй рубеж"
+    },
+    {
+      "id": "e_trigger_report",
+      "fromNode": "trigger",
+      "fromSide": "bottom",
+      "toNode": "report",
+      "toSide": "top",
+      "label": "отчёт"
+    },
+    {
+      "id": "e_report_demo",
+      "fromNode": "report",
+      "fromSide": "right",
+      "toNode": "demo",
+      "toSide": "left",
+      "label": "показ"
+    },
+    {
+      "id": "e_codemap_demo",
+      "fromNode": "codemap",
+      "fromSide": "top",
+      "toNode": "demo",
+      "toSide": "bottom",
+      "label": "шпаргалка"
+    },
+    {
+      "id": "e_demo_questions",
+      "fromNode": "demo",
+      "fromSide": "right",
+      "toNode": "questions",
+      "toSide": "left"
+    },
+    {
+      "id": "e_questions_final",
+      "fromNode": "questions",
+      "fromSide": "bottom",
+      "toNode": "final",
+      "toSide": "top"
+    },
+    {
+      "id": "e_facts_start",
+      "fromNode": "facts",
+      "fromSide": "top",
+      "toNode": "start",
+      "toSide": "bottom"
+    }
+  ]
+}
