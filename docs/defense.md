@@ -22,8 +22,8 @@
 ## 2. Что показать в коде
 
 1. `Data/BookingsRepository.cs`, метод `CreateAsync` — `SqlTransaction` + `IsolationLevel.Serializable`, проверки и `INSERT` в одной транзакции, `Rollback` в `catch`.
-2. `database/01_schema.sql` — `CHECK ck_bookings_interval`, `ck_bookings_work_hours`, триггер `trg_Bookings_Validate`.
-3. `database/03_report.sql` — `sp_Report_Occupancy`.
+2. `database/schema.sql` — `CHECK ck_bookings_interval`, `ck_bookings_work_hours`, триггер `trg_Bookings_Validate`.
+3. `database/report.sql` — `sp_Report_Occupancy`.
 4. `Data/ReportRepository.cs` — `SqlDataAdapter` + `DataTable`.
 5. `App.config` — строка подключения.
 6. `Services/BookingService.cs` — предметные правила до обращения к БД.
@@ -70,7 +70,7 @@
 Пять обязательных сущностей плюс справочник удобств и таблица связи `room_amenities` — это естественная связь многие-ко-многим, она даёт фильтр «комната с проектором».
 
 **Как проверялись бизнес-правила?**
-Скрипт `database/04_tests.sql`: негативные сценарии в транзакции с откатом, плюс ручные тест-кейсы из `docs/TEST_CASES.md`.
+Скрипт `database/tests.sql`: негативные сценарии в транзакции с откатом, плюс ручные тест-кейсы из `docs/testing.md`.
 
 **Что можно улучшить?**
 Авторизация и роли, повторяющиеся брони, интеграция с календарём, уведомления, пагинация, unit-тесты сервиса правил.

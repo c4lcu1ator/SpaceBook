@@ -1,7 +1,20 @@
-# .NET / Visual Studio
-bin/
-obj/
+# Результаты сборки .NET
+[Bb]in/
+[Oo]bj/
+artifacts/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.dll
+*.exe
+*.pdb
+*.cache
+
+# Локальные файлы среды разработки
 .vs/
+.idea/
+.vscode/
 *.user
 *.suo
 *.userosscache
@@ -9,32 +22,39 @@ obj/
 *.vspscc
 *.vssscc
 
-# Сборка
-[Dd]ebug/
-[Rr]elease/
-x64/
-x86/
-artifacts/
-*.dll
-*.exe
-*.pdb
-*.cache
-
 # NuGet
 *.nupkg
 packages/
 .nuget/
 
-# Тесты и покрытие
+# Результаты тестов и журналы
 TestResults/
 coverage/
+*.trx
+*.log
 
-# ОС и редакторы
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
-
-# Секреты и локальные настройки
+# Локальные настройки и секреты
+.env
+.env.*
+!.env.example
+!.env.sample
+appsettings.Local.json
+config.local.json
+connection.local.config
 secrets.json
 *.local.json
+*.pfx
+*.p12
+
+# Физические файлы и резервные копии SQL Server
+*.mdf
+*.ndf
+*.ldf
+*.bak
+*.trn
+
+# Временные файлы ОС
+Thumbs.db
+Desktop.ini
+.DS_Store
+~$*
