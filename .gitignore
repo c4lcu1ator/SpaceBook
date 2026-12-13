@@ -1,0 +1,40 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.vspscc
+*.vssscc
+
+# Сборка
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+artifacts/
+*.dll
+*.exe
+*.pdb
+*.cache
+
+# NuGet
+*.nupkg
+packages/
+.nuget/
+
+# Тесты и покрытие
+TestResults/
+coverage/
+
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Секреты и локальные настройки
+secrets.json
+*.local.json

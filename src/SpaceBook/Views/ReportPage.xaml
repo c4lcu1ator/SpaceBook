@@ -1,0 +1,101 @@
+<UserControl x:Class="SpaceBook.Views.ReportPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI">
+
+    <Grid Margin="28,24,28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Отчёт по занятости"/>
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Занятость помещений по периодам: брони, часы, процент загрузки и стоимость."/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,12" Padding="12">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <StackPanel Margin="0,0,10,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="С даты"/>
+                        <DatePicker x:Name="FromPicker" Style="{StaticResource DateInput}" Width="150"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,10,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="По дату"/>
+                        <DatePicker x:Name="ToPicker" Style="{StaticResource DateInput}" Width="150"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Здание"/>
+                        <ComboBox x:Name="BuildingBox" Style="{StaticResource Combo}" Width="200"
+                                  DisplayMemberPath="Name"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Button Style="{StaticResource PrimaryButton}" Content="Сформировать"
+                            Click="Build_Click"/>
+                    <Button Style="{StaticResource SecondaryButton}" Content="Экспорт в CSV"
+                            Margin="8,0,0,0" Click="Export_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="16,12" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Броней" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                    <TextBlock x:Name="TotalBookings" Text="0" FontSize="22" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="16,12" Margin="8,0">
+                <StackPanel>
+                    <TextBlock Text="Занято, ч" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                    <TextBlock x:Name="TotalHours" Text="0" FontSize="22" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16,12" Margin="8,0">
+                <StackPanel>
+                    <TextBlock Text="Средняя занятость" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                    <TextBlock x:Name="AverageOccupancy" Text="0%" FontSize="22" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="3" Style="{StaticResource Card}" Padding="16,12" Margin="8,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="Стоимость, ₽" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                    <TextBlock x:Name="TotalRevenue" Text="0" FontSize="22" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
+            <DataGrid x:Name="Grid">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Здание" Binding="{Binding building_name}" Width="160"/>
+                    <DataGridTextColumn Header="Номер" Binding="{Binding room_number}" Width="70"/>
+                    <DataGridTextColumn Header="Название" Binding="{Binding room_name}" Width="*"/>
+                    <DataGridTextColumn Header="Вместимость" Binding="{Binding capacity}" Width="100"/>
+                    <DataGridTextColumn Header="Тариф, ₽/ч"
+                                        Binding="{Binding hourly_rate, StringFormat={}{0:N0}}" Width="100"/>
+                    <DataGridTextColumn Header="Броней" Binding="{Binding bookings_count}" Width="80"/>
+                    <DataGridTextColumn Header="Занято, ч"
+                                        Binding="{Binding booked_hours, StringFormat={}{0:N2}}" Width="90"/>
+                    <DataGridTextColumn Header="Занятость, %"
+                                        Binding="{Binding occupancy_percent, StringFormat={}{0:N1}}" Width="105"/>
+                    <DataGridTextColumn Header="Стоимость, ₽"
+                                        Binding="{Binding revenue, StringFormat={}{0:N2}}" Width="120"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

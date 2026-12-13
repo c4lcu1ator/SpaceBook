@@ -1,0 +1,95 @@
+<Window x:Class="SpaceBook.Views.RoomEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Помещение" Height="680" Width="540"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        ShowInTaskbar="False" FontFamily="Segoe UI"
+        Background="{StaticResource BgBrush}">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock x:Name="HeaderText" Style="{StaticResource PageTitle}" Text="Новое помещение"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Здание" Margin="0,18,0,4"/>
+                <ComboBox x:Name="BuildingBox" Style="{StaticResource Combo}"
+                          DisplayMemberPath="DisplayName"/>
+
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Номер"/>
+                        <TextBox x:Name="NumberBox" Style="{StaticResource Input}" MaxLength="20"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Название"/>
+                        <TextBox x:Name="NameBox" Style="{StaticResource Input}" MaxLength="120"/>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Этаж"/>
+                        <TextBox x:Name="FloorBox" Style="{StaticResource Input}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="6,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Вместимость, чел."/>
+                        <TextBox x:Name="CapacityBox" Style="{StaticResource Input}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="6,0,0,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Тариф, ₽/ч"/>
+                        <TextBox x:Name="RateBox" Style="{StaticResource Input}"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Тип помещения" Margin="0,12,0,4"/>
+                <ComboBox x:Name="TypeBox" Style="{StaticResource Combo}" IsEditable="True">
+                    <ComboBoxItem Content="Переговорная"/>
+                    <ComboBoxItem Content="Конференц-зал"/>
+                    <ComboBoxItem Content="Коворкинг"/>
+                    <ComboBoxItem Content="Учебный"/>
+                    <ComboBoxItem Content="Тренинг"/>
+                    <ComboBoxItem Content="Студия"/>
+                </ComboBox>
+
+                <CheckBox x:Name="ActiveBox" Content="Доступно для бронирования"
+                          Margin="0,16,0,0" IsChecked="True" FontSize="13"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Удобства" Margin="0,16,0,4"/>
+                <Border Background="White" BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="1" CornerRadius="6" Padding="10" Height="150">
+                    <ListBox x:Name="AmenitiesList" BorderThickness="0" Background="Transparent"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}"
+                                          IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                          Margin="0,4" FontSize="13"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Style="{StaticResource SecondaryButton}" Content="Отмена"
+                    IsCancel="True" Width="110"/>
+            <Button Style="{StaticResource PrimaryButton}" Content="Сохранить"
+                    Width="130" Margin="10,0,0,0" IsDefault="True" Click="Save_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

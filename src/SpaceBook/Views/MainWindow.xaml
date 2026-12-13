@@ -1,0 +1,51 @@
+<Window x:Class="SpaceBook.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SpaceBook — бронирование помещений"
+        Height="800" Width="1280"
+        MinHeight="640" MinWidth="1080"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI"
+        Background="{StaticResource BgBrush}">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Боковая навигация -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="20,26,20,20">
+                    <TextBlock Text="SpaceBook" Foreground="White" FontSize="21" FontWeight="Bold"/>
+                    <TextBlock Text="бронирование помещений" Foreground="#8FA0B8"
+                               FontSize="11" Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Bottom" Margin="20,0,20,18"
+                           Text="Курганский М. · 2026" Foreground="#6D7E96" FontSize="11"/>
+
+                <StackPanel Margin="0,4,0,0">
+                    <RadioButton x:Name="NavRooms" Style="{StaticResource NavItem}"
+                                 Content="Помещения" Tag="rooms" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavItem}"
+                                 Content="Бронирования" Tag="bookings" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavItem}"
+                                 Content="Календарь занятости" Tag="calendar" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavItem}"
+                                 Content="Свободные интервалы" Tag="slots" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavItem}"
+                                 Content="Пользователи" Tag="users" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavItem}"
+                                 Content="Здания" Tag="buildings" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavItem}"
+                                 Content="Отчёт" Tag="report" Checked="Nav_Checked"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Рабочая область -->
+        <ContentControl x:Name="ContentHost" Grid.Column="1"/>
+    </Grid>
+</Window>
