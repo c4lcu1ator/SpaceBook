@@ -22,7 +22,7 @@
 ## 2. Что показать в коде
 
 1. `Data/BookingsRepository.cs`, метод `CreateAsync` — `SqlTransaction` + `IsolationLevel.Serializable`, проверки и `INSERT` в одной транзакции, `Rollback` в `catch`.
-2. `database/schema.sql` — `CHECK ck_bookings_interval`, `ck_bookings_work_hours`, триггер `trg_Bookings_Validate`.
+2. `database/schema.sql` — `CHECK ck_bookings_interval`, `ck_bookings_work_hours`, триггер `trg_Bookings_Validate` (пересечение по комнате и сотруднику, вместимость).
 3. `database/report.sql` — `sp_Report_Occupancy`.
 4. `Data/ReportRepository.cs` — `SqlDataAdapter` + `DataTable`.
 5. `App.config` — строка подключения.

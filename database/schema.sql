@@ -234,6 +234,25 @@ BEGIN
         IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
         THROW 50001, N'Интервал пересекается с существующей бронью этой комнаты.', 1;
     END
+
+    -- 4.3. У сотрудника нет двух пересекающихся броней
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        JOIN dbo.booking_statuses si ON si.status_id = i.status_id
+        JOIN dbo.bookings b
+             ON b.user_id = i.user_id
+            AND b.booking_id <> i.booking_id
+        JOIN dbo.booking_statuses sb ON sb.status_id = b.status_id
+        WHERE si.code <> 'cancelled'
+          AND sb.code <> 'cancelled'
+          AND b.starts_at < i.ends_at
+          AND b.ends_at   > i.starts_at
+    )
+    BEGIN
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW 50003, N'У сотрудника уже есть бронь на пересекающийся интервал.', 1;
+    END
 END;
 GO
 

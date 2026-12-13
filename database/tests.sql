@@ -14,11 +14,12 @@ GO
 
 DECLARE @today DATE = CAST(GETDATE() AS DATE);
 DECLARE @t0 DATETIME2(0) = CAST(@today AS DATETIME2(0));
+DECLARE @week_later DATE = DATEADD(DAY, 6, @today);
 
 PRINT N'--- 1. Отчёт по занятости за 7 дней ---';
 EXEC dbo.sp_Report_Occupancy
      @date_from = @today,
-     @date_to   = DATEADD(DAY, 6, @today);
+     @date_to   = @week_later;
 GO
 
 PRINT N'--- 2. Проверка: конец раньше начала (ожидается ошибка CHECK) ---';
@@ -116,4 +117,34 @@ FROM dbo.bookings
 WHERE status_id = 2 AND cancel_reason = N'Тест';
 PRINT N'OK: интервал отменённой брони снова доступен.';
 ROLLBACK TRANSACTION;
+GO
+
+PRINT N'--- 8. Проверка: у сотрудника нет двух пересекающихся броней (ожидается ошибка) ---';
+BEGIN TRANSACTION;
+-- Опорная бронь сотрудника в помещении О-1
+INSERT INTO dbo.bookings (room_id, user_id, status_id, starts_at, ends_at, purpose, attendees)
+SELECT r.room_id, u.user_id, 1,
+       DATEADD(HOUR, 20, CAST(CAST(GETDATE() AS DATE) AS DATETIME2(0))),
+       DATEADD(HOUR, 21, CAST(CAST(GETDATE() AS DATE) AS DATETIME2(0))),
+       N'Опорная бронь', 2
+FROM dbo.rooms r CROSS JOIN dbo.users u
+WHERE r.number = N'О-1' AND u.email = N'm.kurgansky@spacebook.ru';
+
+BEGIN TRY
+    -- Попытка занять то же время в другом помещении тем же сотрудником
+    INSERT INTO dbo.bookings (room_id, user_id, status_id, starts_at, ends_at, purpose, attendees)
+    SELECT r.room_id, u.user_id, 1,
+           DATEADD(HOUR, 20, CAST(CAST(GETDATE() AS DATE) AS DATETIME2(0))),
+           DATEADD(HOUR, 21, CAST(CAST(GETDATE() AS DATE) AS DATETIME2(0))),
+           N'Вторая бронь', 2
+    FROM dbo.rooms r CROSS JOIN dbo.users u
+    WHERE r.number = N'О-2' AND u.email = N'm.kurgansky@spacebook.ru';
+
+    PRINT N'ОШИБКА: конфликт броней сотрудника не обнаружен.';
+    ROLLBACK TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    PRINT N'OK, ошибка перехвачена: ' + ERROR_MESSAGE();
+END CATCH;
 GO

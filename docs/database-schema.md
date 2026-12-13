@@ -90,7 +90,7 @@ erDiagram
 | `bookings` | `ck_bookings_duration` | длительность 15–480 минут |
 | `bookings` | `ck_bookings_work_hours` | один день, 08:00–22:00 |
 | `bookings` | `ck_bookings_attendees` | участников больше нуля |
-| `bookings` | `trg_Bookings_Validate` | нет пересечений активных броней комнаты, участники ≤ вместимости |
+| `bookings` | `trg_Bookings_Validate` | нет пересечений активных броней комнаты и сотрудника, участники ≤ вместимости |
 
 ## Индексы
 

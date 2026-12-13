@@ -19,12 +19,6 @@ DELETE FROM dbo.amenities;
 DELETE FROM dbo.booking_statuses;
 DELETE FROM dbo.users;
 DELETE FROM dbo.buildings;
-
-DBCC CHECKIDENT ('dbo.bookings', RESEED, 0) WITH NO_INFOMSGS;
-DBCC CHECKIDENT ('dbo.rooms', RESEED, 0) WITH NO_INFOMSGS;
-DBCC CHECKIDENT ('dbo.amenities', RESEED, 0) WITH NO_INFOMSGS;
-DBCC CHECKIDENT ('dbo.users', RESEED, 0) WITH NO_INFOMSGS;
-DBCC CHECKIDENT ('dbo.buildings', RESEED, 0) WITH NO_INFOMSGS;
 GO
 
 BEGIN TRANSACTION;
@@ -51,15 +45,19 @@ INSERT INTO dbo.amenities (name) VALUES
     (N'Wi-Fi');
 
 /* --- Помещения --- */
-INSERT INTO dbo.rooms (building_id, number, name, floor, capacity, room_type, hourly_rate) VALUES
-    (1, N'101', N'Переговорная «Меркурий»', 1,  8, N'Переговорная', 1200.00),
-    (1, N'205', N'Конференц-зал «Сатурн»',  2, 40, N'Конференц-зал', 3500.00),
-    (1, N'310', N'Коворкинг',               3, 20, N'Коворкинг',      900.00),
-    (1, N'102', N'Учебный класс',           1, 25, N'Учебный',       1500.00),
-    (2, N'Б-1', N'Мини-переговорная',       1,  4, N'Переговорная',   800.00),
-    (2, N'Б-2', N'Зал для тренингов',       2, 30, N'Тренинг',       2200.00),
-    (3, N'О-1', N'Студия',                  1,  6, N'Студия',        1000.00),
-    (3, N'О-2', N'Open space',              2, 12, N'Коворкинг',      700.00);
+INSERT INTO dbo.rooms (building_id, number, name, floor, capacity, room_type, hourly_rate)
+SELECT b.building_id, v.number, v.name, v.floor, v.capacity, v.room_type, v.hourly_rate
+FROM (VALUES
+    (N'Главный корпус',      N'101', N'Переговорная «Меркурий»', 1,  8, N'Переговорная',  1200.00),
+    (N'Главный корпус',      N'205', N'Конференц-зал «Сатурн»',  2, 40, N'Конференц-зал', 3500.00),
+    (N'Главный корпус',      N'310', N'Коворкинг',               3, 20, N'Коворкинг',      900.00),
+    (N'Главный корпус',      N'102', N'Учебный класс',           1, 25, N'Учебный',       1500.00),
+    (N'Корпус Б',            N'Б-1', N'Мини-переговорная',       1,  4, N'Переговорная',   800.00),
+    (N'Корпус Б',            N'Б-2', N'Зал для тренингов',       2, 30, N'Тренинг',       2200.00),
+    (N'Коворкинг «Орбита»',  N'О-1', N'Студия',                  1,  6, N'Студия',        1000.00),
+    (N'Коворкинг «Орбита»',  N'О-2', N'Open space',              2, 12, N'Коворкинг',      700.00)
+) AS v (building, number, name, floor, capacity, room_type, hourly_rate)
+JOIN dbo.buildings b ON b.name = v.building;
 
 /* --- Удобства помещений (многие-ко-многим) --- */
 INSERT INTO dbo.room_amenities (room_id, amenity_id)
